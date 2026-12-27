@@ -195,14 +195,14 @@ Each route leg is a separate execution event.
 | --- | --- | --- | --- | --- |
 | 10.1 | Composition and species | `species.py`, `composition.py`, `configuration.py`, `charge.py`, `mass.py` | species, composition, configuration, charge, mass invariant tests | `EXECUTABLE_QUALIFIED` |
 | 10.2 | Primary thermodynamic sources | `docs/references/flibe_sources.md`, `thermodynamic_state.py`, `density.py`, `units.py` | source register plus thermodynamic/density/unit invariant tests | `SOURCE_REGISTERED` |
-| 10.3 | Structural reference data | `docs/references/flibe_sources.md`, `coordination.py` | structural-source register plus coordination invariant tests | `SOURCE_REGISTERED` |
+| 10.3 | Structural reference data | `docs/references/flibe_sources.md`, `coordination.py`, `flibe_fayfar_2024_local_structure.json`, `registered_structure_sources.py`, `experimental_aimd_structure_diagnostic.py` | Coordination invariants and the three Fayfar test modules in Section 13 | Sources `SOURCE_REGISTERED`, Fayfar loader `EXECUTABLE_QUALIFIED`, Fayfar diagnostic `BENCHMARK_CI_QUALIFIED` |
 | 10.4 | Transport reference data | `docs/references/flibe_sources.md` | source-register transport sections | `SOURCE_REGISTERED_PARTIAL` |
 | 10.5 | Training and validation configurations | `dataset_configuration.py` | `test_flibe_dataset_configuration_invariants.py` | `EXECUTABLE_QUALIFIED` |
 | 10.6 | FLiBe-specific resonance descriptors | `resonance_parameterization.py`, `resonance_descriptor.py` | resonance parameterization and descriptor invariant tests | `EXECUTABLE_QUALIFIED` |
 | 10.7 | FLiBe-specific TR-EIP realization | `tr_eip.py` | `test_flibe_tr_eip.py` | `EXECUTABLE_QUALIFIED` |
 | 10.8 | Molecular-dynamics validation | existing TR-EIF MD layer plus FLiBe TR-EIP realization | `test_flibe_molecular_dynamics_validation.py` | `EXECUTABLE_QUALIFIED` |
 | 10.9 | Multiscale coolant closure | `multiscale_coolant.py` plus generic multiscale closures | FLiBe coolant invariant and integration tests | `EXECUTABLE_QUALIFIED` |
-| 10.10 | Experimental and first-principles comparison | `reference_comparison.py`, `registered_density_sources.py`, `registered_density_cross_model.py`, `rank_two_tr_eip_registered_density_correspondence.py` | `test_flibe_reference_comparison.py`, `test_flibe_registered_density_sources.py`, `test_flibe_registered_density_cross_model.py`, `test_flibe_rank_two_tr_eip_registered_density_correspondence.py` | `CONTRACT_QUALIFIED` |
+| 10.10 | Experimental and first-principles comparison | `reference_comparison.py`, `registered_density_sources.py`, `registered_density_cross_model.py`, `rank_two_tr_eip_registered_density_correspondence.py` | `test_flibe_reference_comparison.py`, `test_flibe_registered_density_sources.py`, `test_flibe_registered_density_cross_model.py`, `test_flibe_rank_two_tr_eip_registered_density_correspondence.py` | `CONTRACT_QUALIFIED`, matched source evidence `REQUIRES_SOURCE` (Section 32) |
 
 ---
 
@@ -409,75 +409,90 @@ It does not validate all FLiBe thermophysical properties.
 
 ## 13. Phase 10.3 Structural Reference Data
 
-### Registered structural evidence
+The [structural source register](../references/flibe_sources.md#11-structural-reference-data) identifies four evidence domains. Each has `SOURCE_REGISTERED` status. The executable results below apply to the specified data and methods.
 
-The source register currently contains structural provenance anchors including:
+| Source identifier | Evidence domain | Numerical coverage |
+| --- | --- | --- |
+| `FLIBE-PRIMARY-FAYFAR-2024-TOTAL-SCATTERING` | Liquid FLiBe, neutron and X-ray scattering, AIMD and NNMD | Table I first peaks and reported coordination numbers, detailed in Section 14 |
+| `FLIBE-PRIMARY-FU-2023-NMR` | NMR of melts and solidified salts | Numerical NMR data and qualification remain open |
+| `FLIBE-PRIMARY-GARDNER-2025-SOLID-DIFFRACTION` | Solid Li2BeF4, neutron and X-ray diffraction | Numerical diffraction data and qualification remain open |
+| `FLIBE-COMPUTATIONAL-SALANNE-2006-NETWORK` | Computational Be-F network formation | Separate computational reference in Section 51 |
 
-`FLIBE-PRIMARY-FAYFAR-2024-TOTAL-SCATTERING`
+### Fayfar 2024 implementation and qualification
 
-`FLIBE-PRIMARY-FU-2023-NMR`
+Fayfar et al. report the values and uncertainties in Table I and footnote a on p. 013001-8 of [PRX Energy 3, 013001 (2024)](https://doi.org/10.1103/PRXEnergy.3.013001). Sections II A-D describe the methods.
 
-`FLIBE-PRIMARY-GARDNER-2025-SOLID-DIFFRACTION`
+| Artifact | Qualification test | Cases at `650f3c6` |
+| --- | --- | ---: |
+| [Registered table](../../data/reference/flibe_fayfar_2024_local_structure.json) | [Table I transcription, uncertainties and source coordinates](../../tests/integration/test_flibe_fayfar_2024_local_structure.py) | 33 |
+| [Typed loader](../../src/tr_eif/flibe/registered_structure_sources.py) | [Record identity, units, integrity and replay](../../tests/integration/test_flibe_registered_structure_sources.py) | 353 |
+| [Experiment and AIMD diagnostic](../../benchmarks/flibe/experimental_aimd_structure_diagnostic.py) | [Pair selection, differences, provenance and command-line replay](../../tests/integration/test_flibe_experimental_aimd_structure_diagnostic.py) | 61 |
 
-`FLIBE-COMPUTATIONAL-SALANNE-2006-NETWORK`
+The loader `load_flibe_structure_source_records` is `EXECUTABLE_QUALIFIED` for `tr-eif.flibe.fayfar-2024.local-structure.v1`. It checks metadata and table contents separately. The record identifier combines the dataset, pair and state. Reordering rows preserves this identifier while the row index and raw file SHA-256 track the input file.
 
-### Evidence classes represented
+The diagnostic is `BENCHMARK_CI_QUALIFIED` for the procedure in Section 14. Its JSON field `status` is `DIAGNOSTIC_ONLY`. Section 63 records the tested revision and the 447 cases across the three modules.
 
-The current structural register includes evidence for:
+### Graph-relative coordination
 
-- experimental total scattering;
-- experimental NMR local structure;
-- solid diffraction structure;
-- computational Be-F network structure.
-
-### Executable structural artifact
-
-`src/tr_eif/flibe/coordination.py`
-
-### Qualification artifact
-
-`tests/invariants/test_flibe_coordination_invariants.py`
-
-### Boundary
-
-The executable coordination state is graph-relative.
-
-Therefore:
+[Graph-relative coordination](../../src/tr_eif/flibe/coordination.py) has its own [invariant tests](../../tests/invariants/test_flibe_coordination_invariants.py). A comparison with scattering-derived coordination requires an explicit, validated mapping of the observable.
 
 `graph coordination ≠ chemical bond`
 
-and:
-
 `graph coordination ≠ experimental coordination`
-
-unless a validated mapping explicitly establishes the correspondence.
-
-### Status
-
-`SOURCE_REGISTERED`
 
 ---
 
 ## 14. Structural Numerical Dataset Boundary
 
-The source register establishes provenance anchors.
-
-It does not itself introduce a complete executable numerical structural dataset.
-
-Therefore:
-
 `source registered ≠ numerical dataset implemented`
 
-A later executable structural comparison must preserve:
+### Liquid FLiBe source records
 
-- observable identity;
-- source;
-- composition;
-- thermodynamic state;
-- axis;
-- normalization;
-- units;
-- provenance.
+The registered formulation is `2 LiF : 1 BeF2`. Seven method and temperature states each contribute three pair records (`F-Be`, `F-F` and `F-Li`). All 21 records include a first peak and its uncertainty. Ten also include a coordination number and its uncertainty. The other eleven retain `null` for both coordination fields.
+
+| Method | State IDs | Temperature (°C) | Pair records | Records with coordination | Evidence kind |
+| --- | --- | --- | ---: | ---: | --- |
+| Neutron scattering | `n550`, `n700` | 550, 700 | 6 | 2 | `EXPERIMENTAL` |
+| X-ray scattering | `x510` | 510 | 3 | 0 | `EXPERIMENTAL` |
+| Ab initio molecular dynamics (AIMD) | `a510`, `a700` | 510, 700 | 6 | 4 | `FIRST_PRINCIPLES` |
+| Neural-network molecular dynamics (NNMD) | `m510`, `m700` | 510, 700 | 6 | 4 | `null`, separate computational records |
+
+The loader retains `PRIMARY_SOURCE` provenance for values reported in the paper. The method and evidence kind distinguish measurements, AIMD and NNMD. The differences below are derived from the reported values.
+
+### Experiment and AIMD at the same pair and temperature
+
+`run_comparison` uses `EXACT_PAIR_AND_TEMPERATURE` selection and checks central and neighboring species, composition, physical state and normalization. It pairs X-ray data at 510 °C and neutron data at 700 °C with AIMD at the corresponding temperatures. It keeps all three neutron records at 550 °C in `experimental_without_aimd` and all six NNMD records in `nnmd`. The procedure uses no interpolation.
+
+For each fitted first peak, `Δ = AIMD − experiment`. Each ± value is the absolute uncertainty reported for that method. The diagnostic retains the two uncertainties separately.
+
+| Temperature (°C) | Pair | Experiment (Å) | AIMD (Å) | Δ (Å) |
+| ---: | --- | ---: | ---: | ---: |
+| 510 | F-Be | 1.51 ± 0.01 | 1.552 ± 0.001 | +0.042 |
+| 510 | F-F | 2.47 ± 0.01 | 2.576 ± 0.004 | +0.106 |
+| 510 | F-Li | 1.92 ± 0.02 | 1.854 ± 0.002 | −0.066 |
+| 700 | F-Be | 1.53 ± 0.01 | 1.548 ± 0.001 | +0.018 |
+| 700 | F-F | 2.53 ± 0.01 | 2.585 ± 0.005 | +0.055 |
+| 700 | F-Li | 1.95 ± 0.02 | 1.850 ± 0.002 | −0.100 |
+
+The only paired coordination number is the mean number of F neighbors per Be at 700 °C. Neutron scattering gives **3.67 ± 0.15** (Table I, footnote a) and AIMD gives **3.99 ± 0.05**, a dimensionless difference of **+0.32**. The other five coordination differences remain `null`.
+
+### Method and state boundaries
+
+- The experimental first peaks come from components fitted to total pair distributions. AIMD uses fitted partial pair distributions. The definition flags compare the registered text.
+- The neutron coordination estimate integrates a fitted component after removal of its scattering weight. AIMD and NNMD integrate partial pair distributions using the neighbor number density and the reported limits of 2.35 Å for F-Be and 2.75 Å for F-Li. The registered F-F limit is `null`.
+- The signed AIMD cell pressures are −500 MPa at 510 °C and −300 MPa at 700 °C. Experimental pressure is unreported in the registered table. All six rows retain `pressure_match = null`, with `pressure_matches = 0` and `unresolved_pressures = 6`.
+- The diagnostic compares published values. A TR-EIP prediction requires its own mapping to the measured observable. Section 32 specifies the conditions for a direct Phase 10.10 comparison.
+
+### Reproduction
+
+From the repository root with the development dependencies installed, run the diagnostic and the three qualification modules.
+
+```
+PYTHONPATH=src python benchmarks/flibe/experimental_aimd_structure_diagnostic.py
+python -m pytest -q tests/integration/test_flibe_fayfar_2024_local_structure.py tests/integration/test_flibe_registered_structure_sources.py tests/integration/test_flibe_experimental_aimd_structure_diagnostic.py
+```
+
+The first command writes JSON to standard output with comparison ID `tr-eif.flibe.fayfar-2024.experimental-aimd-structure.v1`. The source file SHA-256 at `650f3c6` is `6f6feef0ad86b0e7db9296f2ddcc5343bd6a2b701a68422e587155966b50cf43`.
 
 ---
 
@@ -958,19 +973,18 @@ It also reports:
 
 ## 32. Phase 10.10 Scientific Evidence Gap
 
-The comparison machinery is executable and qualified.
-
-However, the current repository does not yet contain a committed matched source-backed numerical pair that performs an actual experimental-versus-first-principles FLiBe comparison through this contract.
-
-Therefore:
-
 `comparison contract qualified ≠ physical comparison completed`
 
-The current scientific status of the actual experimental/first-principles comparison is:
+The comparison contract is `CONTRACT_QUALIFIED`. A direct, source-backed experimental and first-principles comparison remains `REQUIRES_SOURCE`.
 
-`REQUIRES_SOURCE`
+| Evidence | Available comparison | Conditions still open |
+| --- | --- | --- |
+| Vidrio and Baral density tables | Source diagnostics and the density correspondence checks in Section 50 | Establish compatible composition, temperature, pressure and physical state for the selected records |
+| Fayfar liquid structure | Six first-peak differences and one coordination difference at matching pair and temperature | Establish comparable pressure conditions and validate the mapping between the experimental and AIMD definitions for each observable |
 
-This is a scientific-evidence gap, not an executable-contract failure.
+The [thermodynamic state](../../src/tr_eif/flibe/thermodynamic_state.py) requires a finite, nonnegative pressure. The structural loader preserves signed fixed-volume AIMD pressures and missing experimental pressures in `FLiBeStructureSourceState`. The diagnostic leaves these values in their source roles and reports the differences separately from the residuals of `FLiBeReferenceComparison`.
+
+A direct comparison requires source-backed records satisfying Section 31, with any transformation justified and validated under Section 54. The qualifying test must identify the records and exercise the comparison on the admitted coordinates.
 
 ---
 
@@ -1000,14 +1014,14 @@ The current Phase 10 implementation and source matrix shows:
 | --- | --- |
 | 10.1 Composition and species | `EXECUTABLE_QUALIFIED` |
 | 10.2 Primary thermodynamic sources | `SOURCE_REGISTERED` |
-| 10.3 Structural reference data | `SOURCE_REGISTERED` |
+| 10.3 Structural reference data | Sources `SOURCE_REGISTERED`, Fayfar loader `EXECUTABLE_QUALIFIED`, Fayfar diagnostic `BENCHMARK_CI_QUALIFIED`. Numerical NMR and solid diffraction remain open. |
 | 10.4 Transport reference data | `SOURCE_REGISTERED_PARTIAL` |
 | 10.5 Training and validation configurations | `EXECUTABLE_QUALIFIED` |
 | 10.6 FLiBe-specific resonance descriptors | `EXECUTABLE_QUALIFIED` |
 | 10.7 FLiBe-specific TR-EIP realization | `EXECUTABLE_QUALIFIED` |
 | 10.8 Molecular-dynamics validation | `EXECUTABLE_QUALIFIED` |
 | 10.9 Multiscale coolant closure | `EXECUTABLE_QUALIFIED` |
-| 10.10 Experimental/first-principles comparison | `CONTRACT_QUALIFIED`, scientific comparison `REQUIRES_SOURCE` |
+| 10.10 Experimental/first-principles comparison | `CONTRACT_QUALIFIED`, matched source evidence `REQUIRES_SOURCE` (Section 32) |
 
 This matrix distinguishes functional executable coverage from physical evidence closure.
 
@@ -1277,6 +1291,7 @@ Every additional cross-model comparison must preserve identical or explicitly ma
 - atomic configuration;
 - composition;
 - thermodynamic state;
+- physical state;
 - observable;
 - units;
 - normalization;
@@ -1311,9 +1326,9 @@ Therefore:
 | Density | source provenance and numerical tables registered (Vidrio experimental, 61 records; Baral AIMD, 9 records) | source-derived density model, reproduction benchmark, cross-source diagnostics, and rank-two MD state-correspondence operator with qualification tests |
 | Viscosity | source provenance registered | no dedicated physical reproduction benchmark |
 | Enthalpy / heat capacity | source provenance registered | no dedicated physical reproduction benchmark |
-| Total scattering | source provenance registered | no committed numerical structural comparison dataset |
-| NMR local structure | source provenance registered | no committed numerical structural comparison dataset |
-| Solid diffraction | source provenance registered | no committed numerical structural comparison dataset |
+| Total scattering | Fayfar Table I, six neutron and three X-ray records | `BENCHMARK_CI_QUALIFIED` for the six peak differences and one coordination difference in Section 14. All six pressure matches remain unresolved. |
+| NMR local structure | `SOURCE_REGISTERED`, Fu et al. (2023) | Numerical data and tests remain open for composition, measurement conditions and spectroscopic assignments in each physical state |
+| Solid diffraction | `SOURCE_REGISTERED`, Gardner et al. (2025) | Numerical data and tests remain open for temperature-dependent solid Li2BeF4 diffraction observables |
 | Thermal conductivity | source provenance registered | no dedicated physical reproduction benchmark |
 | Electrical conductivity | source provenance registered | no dedicated physical reproduction benchmark |
 | Deuterium transport | source provenance registered | no dedicated physical reproduction benchmark |
@@ -1323,13 +1338,19 @@ Therefore:
 
 ## 50. First-Principles Evidence Matrix
 
-The repository contains an explicit first-principles evidence admission boundary.
+### Liquid structure
+
+The Fayfar dataset includes six AIMD records from periodic, fixed-volume simulations at 510 °C and 700 °C. The registered 91-atom cell contains 26 Li, 13 Be and 52 F atoms. The report retains the electronic-structure settings, cell dimensions, density, sampling protocol and signed cell pressure for each state. Section 14 lists the quantities paired with experimental measurements.
+
+### Density
 
 The registered source tables include nine AIMD density records from Baral (2021) and 61 experimental density records from Vidrio (2022). The source-to-source diagnostic and rank-two MD density correspondence preserve dataset identities, numerical values, uncertainties where reported, and temperature/composition/pressure/physical-state availability.
 
 The rank-two TR-EIP executable benchmark `benchmarks/flibe/rank_two_tr_eip_registered_density_state_gate.py` and its committed qualification test `tests/integration/test_flibe_rank_two_tr_eip_registered_density_state_gate.py` record the seven-atom analytical MD fixture, observed post-barostat density, kinetic temperature, signed pressure, registered source rows, correspondence flags and source fingerprints. The benchmark retains unmatched physical-state coordinates and does not replace observed pressure with the barostat target.
 
-The `FLiBeReferenceComparison` contract requires matched experimental and first-principles observable coordinates. The registered-source comparisons retain unresolved pressure and physical-state coordinates where those coordinates are absent from a source record; they do not convert incomplete matches into numerical residuals.
+### Direct comparison
+
+The `FLiBeReferenceComparison` contract requires matched experimental and first-principles observable coordinates. Section 32 records the outstanding conditions for each source group.
 
 The Phase 10.10 source-comparison condition remains:
 
@@ -1339,9 +1360,9 @@ The Phase 10.10 source-comparison condition remains:
 
 ## 51. Computational Structural Evidence
 
-`FLIBE-COMPUTATIONAL-SALANNE-2006-NETWORK`
+The Fayfar NNMD subset comprises six records from two 728-atom simulation states. The report preserves the model, atom counts and sampling protocol in `states` and lists the observations separately in `nnmd`. Their `evidence_kind` remains `null`.
 
-is recorded as computational structural evidence.
+`FLIBE-COMPUTATIONAL-SALANNE-2006-NETWORK` identifies a separate computational reference for Be-F network formation.
 
 Computational evidence remains distinct from:
 
@@ -1555,6 +1576,12 @@ Current automatic CI provides independent validation paths including:
 
 FLiBe benchmark qualification tests are executed according to their test directories and workflow configuration.
 
+### Fayfar qualification snapshot
+
+At commit [`650f3c6`](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/commit/650f3c677753932ff3bf8e512e4f0316fc4ced01), [Python CI #272](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52156517645) passed all four jobs. The full self-test reported 10,965 passed and four warnings. [Schema Validation #239](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52156517523) reported 46 passed.
+
+The three integration modules in Section 13 account for 447 cases within the full self-test. The diagnostic test executes the script in two fresh Python processes with different hash seeds, verifies byte-identical JSON, and checks that all 20 nonzero cyclic shifts of the source rows preserve the results while updating the row indices and source fingerprint.
+
 ---
 
 ## 64. Clean-Runner Evidence
@@ -1584,8 +1611,8 @@ A discrepancy between them requires investigation.
 The current revision matrix identifies the following explicit unresolved evidence conditions:
 
 1. Transport source coverage does not establish experimental Li/Be/F salt-ion self-diffusion data.
-2. Registered structural sources are not yet represented as complete executable numerical structural datasets.
-3. The experimental-versus-first-principles comparison contract is qualified; the registered numerical sources require complete matching physical-state coordinates for a source-backed comparison pair under that contract.
+2. Phase 10.3 retains separate numerical data and qualification work for Fu NMR and Gardner solid diffraction. The Fayfar result covers the liquid Table I observables in Section 14.
+3. Phase 10.10 requires a source-backed pair with matching physical coordinates and compatible observable definitions. Section 32 records the open conditions for density and liquid structure.
 
 Phase 11.9 and 11.10 have dedicated benchmark implementations and committed qualification tests. Their current executable status is recorded in Section 35.
 
@@ -1641,13 +1668,9 @@ Executable implementation and physical evidence are separate closure dimensions 
 
 ## 70. Phase 10 Revision Boundary
 
-The current revision confirms broad executable coverage of Phase 10.
+Phase 10.3 has executable coverage for the Fayfar liquid structure table and its diagnostic. NMR and solid diffraction remain separate structural work items. Phase 10.4 retains the experimental Li, Be and F self-diffusion gap.
 
-It also identifies source-level limitations that remain explicit.
-
-In particular, Phase 10.10 has an executable comparison contract but lacks a committed matched experimental/first-principles numerical comparison dataset.
-
-The matrix therefore does not represent Phase 10.10 as fully source-closed.
+Phase 10.10 retains `CONTRACT_QUALIFIED` for the comparison procedure and `REQUIRES_SOURCE` for direct source evidence. The open conditions in Section 66 remain part of the release review.
 
 ---
 
@@ -1753,7 +1776,7 @@ An executable model does not automatically establish physical accuracy.
 
 A benchmark does not automatically become physical evidence.
 
-The current repository contains substantial executable FLiBe coverage, while the matrix preserves the remaining source and comparison boundaries explicitly.
+The Fayfar diagnostic reproduces six first-peak differences and one coordination difference from the registered liquid structure table. Section 66 tracks the remaining structural, transport and direct source-comparison requirements.
 
 The controlling rule remains:
 
