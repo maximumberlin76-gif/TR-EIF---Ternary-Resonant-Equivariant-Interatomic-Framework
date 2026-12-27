@@ -1,0 +1,109 @@
+{
+  "dataset_id": "tr-eif.flibe.fayfar-2024.local-structure.v1",
+  "source": {
+    "source_id": "FLIBE-PRIMARY-FAYFAR-2024-TOTAL-SCATTERING",
+    "authors": "S. Fayfar, R. Chahal, H. Williams, D. N. Gardner, G. Zheng, D. Sprouster, J. C. Neuefeind, D. Olds, A. Hwang, J. McFarlane, R. C. Gallagher, M. Asta, S. Lam, R. O. Scarlat and B. Khaykovich",
+    "title": "Complex Structure of Molten FLiBe (2LiF–BeF2) Examined by Experimental Neutron Scattering, X-Ray Scattering, and Deep-Neural-Network Based Molecular Dynamics",
+    "citation": "PRX Energy 3, 013001 (2024)",
+    "doi": "10.1103/PRXEnergy.3.013001",
+    "publication_url": "https://doi.org/10.1103/PRXEnergy.3.013001",
+    "publication_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_location": "Table I and footnote a, p. 013001-8. Methods in Sec. II A-D, pp. 013001-3 to 013001-5.",
+    "transcription": "One row per reported pair, temperature and method. Parenthetical uncertainties expanded to absolute values in the same units. No digitization or interpolation."
+  },
+  "domain": {
+    "material": "FLiBe",
+    "physical_state_id": "liquid",
+    "reported_formula_unit_ratio": {"LiF": 2, "BeF2": 1},
+    "composition_basis": "Study formulation for the samples and atom counts for the simulations.",
+    "axis": "temperature_c",
+    "axis_unit": "degC"
+  },
+  "methods": {
+    "neutron": {
+      "evidence_kind": "EXPERIMENTAL",
+      "provenance": "PRIMARY_SOURCE",
+      "instrument": "SNS NOMAD",
+      "sample": "Sealed vanadium canister. Estimated 7Li enrichment about 99%.",
+      "exposure_h_per_temperature": 7.6,
+      "processing": "Diamond and vanadium standards, empty-container subtraction, ADDIE, neutron scattering lengths, Eqs. (1)-(3).",
+      "q_max_before_filtering_inverse_angstrom": 50,
+      "peak_fit": "Maximum of each of three skewed Gaussian components fitted to the total neutron pair distribution.",
+      "coordination": "Integrate the fitted Be-F component with its scattering weight removed. Table I footnote a assigns an uncertainty of 0.15."
+    },
+    "xray": {
+      "evidence_kind": "EXPERIMENTAL",
+      "provenance": "PRIMARY_SOURCE",
+      "instrument": "NSLS-II 28-ID-1",
+      "sample": "Graphite insert in a sealed quartz tube.",
+      "approximate_exposure_min": 5,
+      "processing": "LaB6 calibration, dark-current correction, masking, radial integration, container subtraction, PDFgetX3, Q-dependent form factors, Eqs. (1)-(3).",
+      "fourier_q_max_inverse_angstrom": 20,
+      "peak_fit": "Maximum of each of three skewed Gaussian components fitted to the total X-ray pair distribution."
+    },
+    "AIMD": {
+      "evidence_kind": "FIRST_PRINCIPLES",
+      "provenance": "PRIMARY_SOURCE",
+      "model": "Born-Oppenheimer MD in VASP, spin-polarized PBE with DFT-D3, PAW Be/Li_sv/F, Gamma point",
+      "plane_wave_cutoff_ev": 600,
+      "electronic_convergence_ev": 1e-5,
+      "atom_counts": {"Li": 26, "Be": 13, "F": 52},
+      "sampling": "Periodic NVT, Nosé-Hoover thermostat, 2 fs steps, 20 ps equilibration, approximately 50 ps trajectory.",
+      "pressure_basis": "Signed pressure of the equilibrated fixed-volume cell, Sec. II D 1."
+    },
+    "NNMD": {
+      "evidence_kind": null,
+      "provenance": "PRIMARY_SOURCE",
+      "model": "Neural-network MD in LAMMPS with DeePMD-kit and DeepPot-SE trained on AIMD energies and forces.",
+      "atom_counts": {"Li": 208, "Be": 104, "F": 416},
+      "sampling": "Periodic NVT, Nosé-Hoover thermostat, 2 fs steps, 0.5 ns equilibration, more than 1.5 ns analyzed."
+    }
+  },
+  "evidence_kind_scope": "FLiBeEvidenceKind classifies experimental and first-principles records. NNMD is a separate computational reference.",
+  "states": {
+    "n700": {"method": "neutron", "temperature_c": 700, "pressure_mpa": null},
+    "n550": {"method": "neutron", "temperature_c": 550, "pressure_mpa": null},
+    "x510": {"method": "xray", "temperature_c": 510, "pressure_mpa": null},
+    "a700": {"method": "AIMD", "temperature_c": 700, "pressure_mpa": -300, "cell_edge_angstrom": 10.33, "density_g_ml": 1.937},
+    "a510": {"method": "AIMD", "temperature_c": 510, "pressure_mpa": -500, "cell_edge_angstrom": 10.17, "density_g_ml": 2.0314},
+    "m700": {"method": "NNMD", "temperature_c": 700, "pressure_mpa": null, "cell_edge_angstrom": 20.66, "density_g_ml": 1.937},
+    "m510": {"method": "NNMD", "temperature_c": 510, "pressure_mpa": null, "cell_edge_angstrom": 20.33, "density_g_ml": 2.0314}
+  },
+  "pairs": {
+    "F-Be": {"center": "Be", "neighbor": "F", "r_min_angstrom": 2.35},
+    "F-Li": {"center": "Li", "neighbor": "F", "r_min_angstrom": 2.75},
+    "F-F": {"center": "F", "neighbor": "F", "r_min_angstrom": null}
+  },
+  "observables": {
+    "first_peak_angstrom": "Radial position of the fitted first peak. AIMD and NNMD use the maximum of a skewed Gaussian fitted to the partial pair distribution.",
+    "coordination_number": "Mean F count per central atom, dimensionless. AIMD and NNMD integrate the partial pair distribution to r_min using Eq. (5).",
+    "normalization": "Pair distributions use bulk number density as the reference. Eq. (5) uses the number density of the neighbor species.",
+    "uncertainty": "Absolute magnitude of the reported last-digit uncertainty. The neutron coordination uncertainty is the value from footnote a.",
+    "missing": "Absent method-temperature combinations have no row. Null numeric fields denote unreported values."
+  },
+  "columns": ["pair", "state_id", "first_peak_angstrom", "peak_uncertainty_angstrom", "coordination_number", "coordination_uncertainty"],
+  "rows": [
+    ["F-Be", "a700", 1.548, 0.001, 3.99, 0.05],
+    ["F-Be", "m700", 1.546, 0.001, 3.97, 0.05],
+    ["F-Be", "n700", 1.53, 0.01, 3.67, 0.15],
+    ["F-Be", "n550", 1.53, 0.01, 3.73, 0.15],
+    ["F-Be", "a510", 1.552, 0.001, 4.00, 0.05],
+    ["F-Be", "m510", 1.551, 0.001, 4.00, 0.05],
+    ["F-Be", "x510", 1.51, 0.01, null, null],
+    ["F-Li", "a700", 1.850, 0.002, 4.52, 0.08],
+    ["F-Li", "m700", 1.849, 0.003, 4.50, 0.08],
+    ["F-Li", "n700", 1.95, 0.02, null, null],
+    ["F-Li", "n550", 1.92, 0.02, null, null],
+    ["F-Li", "a510", 1.854, 0.002, 4.63, 0.08],
+    ["F-Li", "m510", 1.860, 0.002, 4.66, 0.08],
+    ["F-Li", "x510", 1.92, 0.02, null, null],
+    ["F-F", "a700", 2.585, 0.005, null, null],
+    ["F-F", "m700", 2.587, 0.006, null, null],
+    ["F-F", "n700", 2.53, 0.01, null, null],
+    ["F-F", "n550", 2.52, 0.01, null, null],
+    ["F-F", "a510", 2.576, 0.004, null, null],
+    ["F-F", "m510", 2.579, 0.005, null, null],
+    ["F-F", "x510", 2.47, 0.01, null, null]
+  ]
+}
