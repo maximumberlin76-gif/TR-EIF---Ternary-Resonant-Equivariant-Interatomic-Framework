@@ -1,0 +1,100 @@
+{
+  "dataset_id": "tr-eif.flibe.fu-2023.ht-nmr.v1",
+  "source": {
+    "source_id": "FLIBE-PRIMARY-FU-2023-NMR",
+    "authors": "X. Fu, Y. Liu, H. Huang, H. Wu, J. Sun, L. Han, M. Ge, Y. Qian and H. Liu",
+    "citation": "Phys. Chem. Chem. Phys. 25 (2023), 19446-19452",
+    "doi": "10.1039/D3CP01096A",
+    "publication_url": "https://doi.org/10.1039/D3CP01096A",
+    "publication_license": "CC BY-NC 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "supplement_url": "https://www.rsc.org/suppdata/d3/cp/d3cp01096a/d3cp01096a1.pdf",
+    "source_location": "NMR experiments, p. 19447. Supporting Information, Figs. S7-S8 and Tables S1-S6.",
+    "transcription": "The BeF2 labels link the experimental temperatures to the fitted spectra and reported averages."
+  },
+  "domain": {
+    "material": "LiF-BeF2",
+    "physical_state_id": "liquid",
+    "composition_axis": "bef2_percent",
+    "composition_unit": "%",
+    "composition_basis": "BeF2 concentration as labeled by Fu et al.",
+    "temperature_unit": "degC",
+    "pressure_pa": null
+  },
+  "method": {
+    "method_id": "HT-NMR",
+    "evidence_kind": "EXPERIMENTAL",
+    "provenance": "PRIMARY_SOURCE",
+    "instrument": "Bruker AVANCE NEO 400 WB",
+    "probe": "7.0 mm double-resonance laser-heating probe",
+    "temperature_reference": "External KBr standard",
+    "recycle_delay_s": 2,
+    "spectral_fit": "Dmfit",
+    "signal_order": [1, 2, 3, 4]
+  },
+  "nuclei": {
+    "19F": {
+      "frequency_mhz": 376.61,
+      "shift_reference": "C2H4O2F3N",
+      "reference_shift_ppm": -74.5,
+      "shift_table": "S1",
+      "integral_table": "S2",
+      "average_table": "S3"
+    },
+    "9Be": {
+      "frequency_mhz": 56.24,
+      "shift_reference": "solid BeF2",
+      "reference_shift_ppm": 0,
+      "shift_table": "S4",
+      "integral_table": "S5",
+      "average_table": "S6"
+    }
+  },
+  "observables": {
+    "component_shifts_ppm": "Chemical shifts of the four fitted signals in source order.",
+    "component_integrals": "Dimensionless fitted integrals in the same order.",
+    "reported_average_ppm": "Average chemical shift tabulated by the authors.",
+    "average_formula": "sum(component_shifts_ppm[i] * component_integrals[i] for i in range(4))",
+    "integral_renormalization": false,
+    "tabulated_shift_uncertainty_ppm": null,
+    "tabulated_integral_uncertainty": null,
+    "missing": "null denotes a value absent from the cited numerical tables.",
+    "interpolation": false,
+    "digitization": false
+  },
+  "states": {
+    "b15": {"bef2_percent": 15, "temperature_c": 810},
+    "b17": {"bef2_percent": 17, "temperature_c": 795},
+    "b22": {"bef2_percent": 22, "temperature_c": 750},
+    "b25": {"bef2_percent": 25, "temperature_c": 680},
+    "b27": {"bef2_percent": 27, "temperature_c": 654},
+    "b32": {"bef2_percent": 32, "temperature_c": 554},
+    "b35": {"bef2_percent": 35, "temperature_c": 506},
+    "b37": {"bef2_percent": 37, "temperature_c": 499}
+  },
+  "columns": [
+    "state_id",
+    "nucleus",
+    "component_shifts_ppm",
+    "component_integrals",
+    "reported_average_ppm"
+  ],
+  "rows": [
+    ["b15", "19F", [-192.42, -195.37, -197.28, -201.01], [0.0879, 0.5549, 0.2595, 0.0977], -196.157],
+    ["b15", "9Be", [0.9, -1.97, -3.81, -4.85], [0.2394, 0.5495, 0.1975, 0.0135], -1.68501],
+    ["b17", "19F", [-192.3, -194.47, -196.46, -202.12], [0.1198, 0.5085, 0.2797, 0.092], -195.47],
+    ["b17", "9Be", [1.03, -1.9, -3.51, -4.44], [0.2173, 0.6403, 0.0869, 0.0555], -1.54419],
+    ["b22", "19F", [-191.5, -194.49, -196.55, -204.07], [0.1296, 0.6435, 0.192, 0.0349], -194.832],
+    ["b22", "9Be", [1.16, -1.91, -3.73, -4.6], [0.2087, 0.6634, 0.073, 0.0549], -1.54983],
+    ["b25", "19F", [-191.53, -193.38, -194.67, -196.21], [0.0907, 0.2966, 0.3207, 0.292], -194.452],
+    ["b25", "9Be", [1.42, -1.57, -3.02, -4.25], [0.1272, 0.6757, 0.1019, 0.0952], -1.59256],
+    ["b27", "19F", [-190.53, -192.45, -193.83, -196.17], [0.082, 0.0874, 0.6736, 0.157], -193.806],
+    ["b27", "9Be", [0.04, -1.85, -3.24, -4.63], [0.2049, 0.5922, 0.0958, 0.1071], -1.89364],
+    ["b32", "19F", [-190.09, -192.66, -193.65, -195.82], [0.0674, 0.128, 0.7132, 0.0915], -193.501],
+    ["b32", "9Be", [0.3, -0.99, -1.91, -3.81], [0.0499, 0.0553, 0.6593, 0.2355], -2.1963],
+    ["b35", "19F", [-191.09, -193.74, -195.46, -196.62], [0.0595, 0.855, 0.0577, 0.0277], -193.742],
+    ["b35", "9Be", [0.66, -1.13, -2.09, -3.93], [0.0431, 0.0435, 0.7488, 0.1645], -2.23219],
+    ["b37", "19F", [-191.06, -192.3, -193.42, -195.14], [0.1208, 0.1769, 0.5271, 0.1751], -193.219],
+    ["b37", "9Be", [-0.25, -1.31, -2.16, -4.09], [0.0526, 0.0649, 0.5399, 0.3425], -2.66518]
+  ]
+}
