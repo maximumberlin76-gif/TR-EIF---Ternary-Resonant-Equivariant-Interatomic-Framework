@@ -1,0 +1,99 @@
+{
+  "dataset_id": "tr-eif.flibe.gardner-2025.solid-diffraction.v1",
+  "source": {
+    "source_id": "FLIBE-PRIMARY-GARDNER-2025-SOLID-DIFFRACTION",
+    "authors": "D. N. Gardner, H. Williams, S. C. Vogel, S. Fayfar, B. Khaykovich, S. Srivastava, A. Hwang, M. Asta, D. Sprouster, D. Olds, G. Vershbow, J. C. Neuefeind and R. O. Scarlat",
+    "citation": "J. Appl. Cryst. 58 (2025), 435-446",
+    "doi": "10.1107/S1600576725000548",
+    "publication_url": "https://doi.org/10.1107/S1600576725000548",
+    "supplement_url": "https://doi.org/10.1107/S1600576725000548/vb5087sup1.zip",
+    "source_location": "Abstract and captions to Figures 1, 5, 8 and 9.",
+    "transcription": "Parenthetical uncertainties are expressed in the units of the corresponding coefficients."
+  },
+  "domain": {
+    "material": "FLiBe",
+    "formula": "Li2BeF4",
+    "physical_state_id": "solid",
+    "reported_formula_unit_ratio": {"LiF": 2, "BeF2": 1},
+    "temperature_unit": "degC",
+    "pressure_pa": null
+  },
+  "methods": {
+    "ND": {
+      "name": "Neutron diffraction",
+      "evidence_kind": "EXPERIMENTAL",
+      "provenance": "PRIMARY_SOURCE"
+    },
+    "XRD": {
+      "name": "X-ray diffraction",
+      "evidence_kind": "EXPERIMENTAL",
+      "provenance": "PRIMARY_SOURCE"
+    }
+  },
+  "unit_cell_model": {
+    "source_location": "Figure 1",
+    "atom_count": 126
+  },
+  "thermal_strain": {
+    "source_location": "Figure 5",
+    "method_ids": ["ND", "XRD"],
+    "quantities": ["a", "c", "unit_cell_volume"],
+    "reference_temperature_c": 20,
+    "relative_change": "(f(T) - f(T0)) / f(T0)",
+    "unit": "1"
+  },
+  "anisotropy": {
+    "source_location": "Abstract",
+    "method_id": "ND",
+    "provenance": "PRIMARY_SOURCE",
+    "c_axis_expansion_excess_relative_to_a_percent": 54,
+    "preferred_orientation": "The a axes preferentially align with the propagation direction of the freezing front."
+  },
+  "solid_density_calculation": {
+    "source_location": "Figure 8",
+    "molar_volume_method_ids": ["ND", "XRD"],
+    "provenance": "DERIVED",
+    "relation": "density = molar_mass / molar_volume",
+    "assumptions": {
+      "lithium_isotope_ratio_as_reported": "7Li/6Li > 99 (1)",
+      "bef2_mole_fraction": 0.3333,
+      "mixture_molar_mass_g_mol": 33.012
+    }
+  },
+  "density_relation": {
+    "source_location": "Abstract",
+    "observable_id": "mass_density",
+    "value_unit": "kg/m^3",
+    "record_kind": "REPORTED_LINEAR_FIT",
+    "coefficient_provenance": "PRIMARY_SOURCE",
+    "evaluation_provenance": "DERIVED",
+    "temperature_min_label": "room temperature",
+    "temperature_min_c": null,
+    "temperature_max_c": 459,
+    "equation": "density_kg_m3 = intercept + slope * temperature_c",
+    "intercept": {
+      "value": 2182,
+      "uncertainty": 3,
+      "unit": "kg/m^3",
+      "source_notation": "2182(3)"
+    },
+    "slope": {
+      "value": -0.115,
+      "uncertainty": 0.002,
+      "unit": "kg/(m^3 degC)",
+      "source_notation": "-0.115(2)"
+    },
+    "coefficient_covariance": null
+  },
+  "melting_volume_change": {
+    "source_location": "Figure 9",
+    "record_kind": "REPORTED_IMAGE_ESTIMATE",
+    "initial_state_id": "solid",
+    "final_state_id": "liquid",
+    "method": "Droplet imaging",
+    "substrate": "graphite",
+    "atmosphere": "argon",
+    "imaging_temperature_range_c": [370, 471],
+    "volume_expansion": {"operator": "<", "value": 5, "unit": "%"}
+  }
+}
