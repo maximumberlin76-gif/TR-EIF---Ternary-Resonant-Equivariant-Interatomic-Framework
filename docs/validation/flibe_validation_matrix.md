@@ -4,7 +4,7 @@
 
 This matrix connects Phase 10 of the TR-EIF master plan to the FLiBe sources, implementation and tests. Phase 11 lists the benchmark procedures. Section 63 identifies the CI runs.
 
-The status columns reproduce the entries in the [matrix at revision 650f3c6](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/blob/650f3c677753932ff3bf8e512e4f0316fc4ced01/docs/validation/flibe_validation_matrix.md). Section 14 reports the fields returned by the structural diagnostic.
+The status columns reproduce the entries in the [matrix at revision 650f3c6](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/blob/650f3c677753932ff3bf8e512e4f0316fc4ced01/docs/validation/flibe_validation_matrix.md). Section 14 reports the Fayfar scattering and AIMD comparisons and the Fu high-temperature NMR (HT-NMR) calculations.
 
 | Resource | Repository path |
 | --- | --- |
@@ -141,6 +141,8 @@ Density evaluations retain the origin of the relation or data. The categories in
 
 `src/tr_eif/flibe/coordination.py` computes graph-relative coordination. Its tests are in `tests/invariants/test_flibe_coordination_invariants.py`.
 
+### Fayfar 2024 scattering and simulation records
+
 Fayfar et al., [PRX Energy 3, 013001 (2024)](https://doi.org/10.1103/PRXEnergy.3.013001), Table I and footnote a, p. 013001-8, report the values and uncertainties. Sections II A–D describe the methods.
 
 | Artifact | Integration test | Cases at `650f3c6` |
@@ -151,7 +153,21 @@ Fayfar et al., [PRX Energy 3, 013001 (2024)](https://doi.org/10.1103/PRXEnergy.3
 
 `load_flibe_structure_source_records` uses `dataset_id/pair/state_id` as the record identifier. It stores the row index and file SHA-256 separately.
 
+### Fu 2023 HT-NMR records
+
+X. Fu, Y. Liu, H. Huang, H. Wu, J. Sun, L. Han, M. Ge, Y. Qian and H. Liu, [Phys. Chem. Chem. Phys. 25, 19446–19452 (2023)](https://doi.org/10.1039/D3CP01096A), describe the measurements on p. 19447. The [Supporting Information](https://www.rsc.org/suppdata/d3/cp/d3cp01096a/d3cp01096a1.pdf) contains the fitted spectra in Figs. S7–S8 and the numerical data in Tables S1–S6. The registered publication license is [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).
+
+| Artifact | Integration test | Cases at `b234f48` |
+| --- | --- | ---: |
+| [Tables S1–S6](../../data/reference/flibe_fu_2023_ht_nmr.json) | [Source values, coordinates and averages](../../tests/integration/test_flibe_fu_2023_ht_nmr.py) | 44 |
+| [HT-NMR record loader](../../src/tr_eif/flibe/registered_nmr_sources.py) | [Record identity, calibration, integrity and replay](../../tests/integration/test_flibe_registered_nmr_sources.py) | 340 |
+| [Chemical shift diagnostic](../../benchmarks/flibe/experimental_nmr_shift_diagnostic.py) | [Signal contributions, differences, rounding and replay](../../tests/integration/test_flibe_experimental_nmr_shift_diagnostic.py) | 115 |
+
+`load_flibe_nmr_source_records` identifies each spectrum by `dataset_id/state_id/nucleus`. The zero-based `row_index` and `source_file_sha256` refer to the input file.
+
 ## 14. Structural Numerical Dataset
+
+### Fayfar 2024 liquid structure
 
 The dataset `tr-eif.flibe.fayfar-2024.local-structure.v1` contains seven method and temperature states of liquid `2 LiF : 1 BeF2`. Each state contains one record per pair, `F-Be`, `F-F` and `F-Li`.
 
@@ -204,6 +220,44 @@ The reported AIMD cell pressures are −500 MPa at 510 °C and −300 MPa at 700
 
     PYTHONPATH=src python benchmarks/flibe/experimental_aimd_structure_diagnostic.py
     PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_fayfar_2024_local_structure.py tests/integration/test_flibe_registered_structure_sources.py tests/integration/test_flibe_experimental_aimd_structure_diagnostic.py
+
+### Fu 2023 liquid HT-NMR shifts
+
+The dataset `tr-eif.flibe.fu-2023.ht-nmr.v1` contains 16 spectra at eight composition and temperature pairs. Each spectrum has four fitted signals in source order. The records use `EXPERIMENTAL` and `PRIMARY_SOURCE`. The BeF2 percentages follow the source labels. Pressure and the tabulated shift and integral uncertainties are `null`.
+
+| Nucleus | Frequency (MHz) | Shift reference | Reference (ppm) | Shifts | Integrals | Averages |
+| --- | ---: | --- | ---: | --- | --- | --- |
+| `19F` | 376.61 | C2H4O2F3N | −74.5 | S1 | S2 | S3 |
+| `9Be` | 56.24 | Solid BeF2 | 0 | S4 | S5 | S6 |
+
+For each spectrum, `run_comparison` multiplies each fitted shift by its printed integral and sums the four products. The integrals sum to 0.9999 in five spectra, 1.0000 in ten and 1.0001 in one. The calculation uses these weights directly. The table gives the unrounded sums and the averages from Tables S3 and S6 in ppm.
+
+| State | BeF2 (%) | T (°C) | 19F sum | 19F S3 | 9Be sum | 9Be S6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `b15` | 15 | 810 | -196.157368 | -196.157 | -1.685005 | -1.68501 |
+| `b17` | 17 | 795 | -195.470437 | -195.47 | -1.544190 | -1.54419 |
+| `b22` | 22 | 750 | -194.832358 | -194.832 | -1.549832 | -1.54983 |
+| `b25` | 25 | 680 | -194.452268 | -194.452 | -1.592563 | -1.59256 |
+| `b27` | 27 | 654 | -193.806168 | -193.806 | -1.893639 | -1.89364 |
+| `b32` | 32 | 554 | -193.501256 | -193.501 | -2.196295 | -2.1963 |
+| `b35` | 35 | 506 | -193.741971 | -193.742 | -2.232186 | -2.23219 |
+| `b37` | 37 | 499 | -193.218614 | -193.219 | -2.665178 | -2.66518 |
+
+The signed difference is `weighted_shift_ppm - reported_average_ppm`. Each statistic uses eight unrounded differences for one nucleus. The match count compares the sum rounded with `ROUND_HALF_UP` to the tabulated average. The quantum and differences are in ppm.
+
+| Nucleus | Rounding quantum | Mean difference | Mean absolute difference | Maximum absolute difference | Matches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `19F` | 0.001 | -0.000180 | 0.00028375 | 0.000437 | 8/8 |
+| `9Be` | 0.00001 | 0.0000015 | 0.00000275 | 0.000005 | 8/8 |
+
+For `b15/9Be` the integral sum is 0.9999. The weighted shift is −1.685005 ppm, the reported average is −1.68501 ppm and the signed difference is +0.000005 ppm. The rounded shift is −1.68501 ppm.
+
+The JSON report `tr-eif.flibe.fu-2023.ht-nmr-shifts.v1` groups spectra by nucleus and sorts each series by BeF2 percentage. It stores spectral decimals as fixed-point strings and identifies the source file by SHA-256 `cc8084c95c3fa10d541897fbae129d94f339f2d79f3c7e5c2365e57feeea5015`.
+
+### Reproducing the HT-NMR report from the repository root
+
+    PYTHONPATH=src python benchmarks/flibe/experimental_nmr_shift_diagnostic.py
+    PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_fu_2023_ht_nmr.py tests/integration/test_flibe_registered_nmr_sources.py tests/integration/test_flibe_experimental_nmr_shift_diagnostic.py
 
 ## 15. Phase 10.4 Transport Reference Data
 
@@ -317,7 +371,7 @@ The residual convention is `first_principles - experimental`. Outputs include ab
 | Vidrio and Baral | Density diagnostics and correspondence checks | Composition, temperature, pressure and physical-state availability |
 | Fayfar | Pair and temperature selection in Section 14 | Species, liquid state, composition, temperature, pressure fields, normalization and observable definitions |
 
-`FLiBeStructureSourceState` retains the signed AIMD cell pressures and the experimental `null` values. `FLiBeThermodynamicState` in `thermodynamic_state.py` accepts finite nonnegative pressure. The structural diagnostic returns its differences in the `comparisons` array.
+`FLiBeStructureSourceState` retains the signed AIMD cell pressures and the experimental `null` values. `FLiBeThermodynamicState` in `thermodynamic_state.py` accepts finite nonnegative pressure. The Fayfar structural diagnostic returns its differences in the `comparisons` array.
 
 ## 33. First-Principles Evidence Boundary
 
@@ -409,7 +463,7 @@ The record distinguishes numerical agreement, residuals, observable equivalence 
 | Viscosity | Cantor, Ward and Moynihan | Source register, Sections 5 and 10 |
 | Enthalpy and heat capacity | Douglas and Payne, Redkin et al. | Source register, Section 6 |
 | Total scattering | Fayfar et al. (2024), six neutron and three X-ray records | Section 14 |
-| NMR local structure | Fu et al. (2023) | Source register, Section 11 |
+| NMR local structure | Fu et al. (2023), 16 liquid spectra and 64 fitted signals | [Shift calculation](#fu-2023-liquid-ht-nmr-shifts) and source register, Section 11 |
 | Solid diffraction | Gardner et al. (2025) | Source register, Section 11 |
 | Thermal conductivity | Cooke | Source register, Section 10 |
 | Electrical conductivity | Robbins and Braunstein | Source register, Section 10 |
@@ -511,6 +565,8 @@ Test execution preserves the provenance of `BENCHMARK`, `TEST_FIXTURE` and `PRIM
 
 ## 63. CI Matrix
 
+### Fayfar 2024 integration tests
+
 Revision `650f3c677753932ff3bf8e512e4f0316fc4ced01`
 
 | Run | Recorded result |
@@ -518,9 +574,25 @@ Revision `650f3c677753932ff3bf8e512e4f0316fc4ced01`
 | [Python CI #272](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52156517645) | Four jobs passed. Full self-test reported 10,965 passed and four warnings. |
 | [Schema Validation #239](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52156517523) | 46 passed |
 
-The Python jobs cover the smoke test, structured output, deterministic validation bench and full self-test. The three modules in Section 13 account for 447 cases within the full self-test.
+The Python jobs cover the smoke test, structured output, deterministic validation bench and full self-test. The three Fayfar modules in Section 13 account for 447 cases within the full self-test.
 
 The diagnostic test compares JSON bytes from two Python processes with different hash seeds. It checks all 20 nonzero cyclic shifts of the source rows, including the updated row indices and source fingerprint.
+
+### Fu 2023 HT-NMR integration tests
+
+Revision [`b234f484ee76f22c5a7e071632adf4b42949f7a8`](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/commit/b234f484ee76f22c5a7e071632adf4b42949f7a8)
+
+| Run | Job | Recorded result |
+| --- | --- | --- |
+| [Python CI #280](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52322036020) | Smoke test | Passed |
+| Python CI #280 | Structured output | 14 passed |
+| Python CI #280 | Deterministic validation bench | 2,673 passed |
+| Python CI #280 | [Full self-test](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52322036020/job/161818972591) | 11,464 passed, 0 skipped, 4 warnings |
+| [Schema Validation #247](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52322036009) | Complete schema validation | 46 passed |
+
+The `full-self-test.xml` report includes 499 HT-NMR cases across the three Fu modules in Section 13. The four `PytestRemovedIn10Warning` entries concern generator arguments to `parametrize` in [the pressure-coupled E(3) tests](../../tests/integration/test_flibe_rank_two_tr_eip_pressure_coupled_e3.py).
+
+The diagnostic tests recompute all 64 contributions using rational arithmetic. They check the original row order and 15 nonzero cyclic shifts, track the row indices and source fingerprint, and compare the JSON bytes from processes with `PYTHONHASHSEED` values 1 and 73.
 
 ## 64. Clean-Runner Evidence
 
@@ -530,6 +602,8 @@ The CI record associates each workflow, job, test count, warning count and resul
 
 The repository ZIP is the reference snapshot for local review. Local checks and CI runs retain separate revision and execution records. Differences between snapshots are tracked by file and revision.
 
+At `b234f48`, the local HT-NMR run returned 499 passed. The test names and parameter IDs matched the HT-NMR entries in the Python CI #280 report. The diagnostic produced identical UTF-8 JSON bytes on Python 3.12.16 and 3.13.5 with LF line endings and a final newline. The output SHA-256 was `d9f8a14a18ad45bdbf7b06d02f07a4d7cd054faa232eab2b82fc8444afe8f4e5`.
+
 ## 66. Source and Comparison Inventory
 
 | Item | Recorded data at `650f3c6` |
@@ -537,6 +611,8 @@ The repository ZIP is the reference snapshot for local review. Local checks and 
 | 10.3 | `data/reference/` contains the Fayfar liquid structure table. The Fu NMR and Gardner solid diffraction entries appear in the source register. |
 | 10.4 | Section 10.2 of the source register lists hydrogen-isotope transport data. It lists no experimental self-diffusion coefficients for Li, Be or F. |
 | 10.10 | Section 31 lists the contract fields. Sections 14, 32 and 50 report the coordinates used by the structural and density procedures. |
+
+At `b234f48`, Phase 10.3 also includes the Fu liquid HT-NMR dataset, record loader and chemical shift diagnostic in Sections 13–14. Section 63 identifies the test runs.
 
 ## 67. Revision Rule
 
@@ -603,3 +679,5 @@ The release review covers scientific claims, citations, schemas, reproducibility
 ## 75. Summary
 
 The matrix records source provenance, executable tests and scientific comparisons separately. For Fayfar Table I, the diagnostic reads 21 records across seven states and returns six first-peak differences and one coordination-number difference.
+
+For Fu Tables S1–S6, the diagnostic computes 16 weighted shifts from 64 fitted signals. The rounded values match all eight averages in Table S3 and all eight in Table S6.
