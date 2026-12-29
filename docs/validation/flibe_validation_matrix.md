@@ -4,7 +4,7 @@
 
 This matrix connects Phase 10 of the TR-EIF master plan to the FLiBe sources, implementation and tests. Phase 11 lists the benchmark procedures. Section 63 identifies the CI runs.
 
-The status columns reproduce the entries in the [matrix at revision 650f3c6](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/blob/650f3c677753932ff3bf8e512e4f0316fc4ced01/docs/validation/flibe_validation_matrix.md). Section 14 reports the Fayfar scattering and AIMD comparisons and the Fu high-temperature NMR (HT-NMR) calculations.
+The status columns reproduce the entries in the [matrix at revision 650f3c6](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/blob/650f3c677753932ff3bf8e512e4f0316fc4ced01/docs/validation/flibe_validation_matrix.md). Section 14 reports the Fayfar scattering and AIMD comparisons, the Fu high-temperature NMR (HT-NMR) calculations and the Gardner solid Li2BeF4 diffraction and density results.
 
 | Resource | Repository path |
 | --- | --- |
@@ -165,6 +165,18 @@ X. Fu, Y. Liu, H. Huang, H. Wu, J. Sun, L. Han, M. Ge, Y. Qian and H. Liu, [Phys
 
 `load_flibe_nmr_source_records` identifies each spectrum by `dataset_id/state_id/nucleus`. The zero-based `row_index` and `source_file_sha256` refer to the input file.
 
+### Gardner 2025 solid diffraction records
+
+Gardner et al., [J. Appl. Cryst. 58, 435–446 (2025)](https://doi.org/10.1107/S1600576725000548), report the solid Li2BeF4 data in the abstract and the captions to Figures 1, 5, 8 and 9.
+
+| Artifact | Integration test | Cases at `796c2b7` |
+| --- | --- | ---: |
+| [Solid diffraction data](../../data/reference/flibe_gardner_2025_solid_diffraction.json) | [Source values, units and locations](../../tests/integration/test_flibe_gardner_2025_solid_diffraction.py) | 12 |
+| [Solid diffraction record loader](../../src/tr_eif/flibe/registered_solid_diffraction_sources.py) | [Record identity, integrity and replay](../../tests/integration/test_flibe_registered_solid_diffraction_sources.py) | 126 |
+| [Solid diffraction diagnostic](../../benchmarks/flibe/experimental_solid_diffraction_diagnostic.py) | [Cell contents, expansion, density and replay](../../tests/integration/test_flibe_experimental_solid_diffraction_diagnostic.py) | 25 |
+
+`load_flibe_solid_diffraction_source_record` reads one record with dataset ID `tr-eif.flibe.gardner-2025.solid-diffraction.v1`. The source file SHA-256 is `1d7a921728b4004eddfaedd58d55cea6c5844e512aab419cc22b9e09a085de3f`.
+
 ## 14. Structural Numerical Dataset
 
 ### Fayfar 2024 liquid structure
@@ -258,6 +270,44 @@ The JSON report `tr-eif.flibe.fu-2023.ht-nmr-shifts.v1` groups spectra by nucleu
 
     PYTHONPATH=src python benchmarks/flibe/experimental_nmr_shift_diagnostic.py
     PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_fu_2023_ht_nmr.py tests/integration/test_flibe_registered_nmr_sources.py tests/integration/test_flibe_experimental_nmr_shift_diagnostic.py
+
+### Gardner 2025 solid diffraction and density
+
+The record identifies solid `Li2BeF4` with a formula-unit ratio of `2 LiF : 1 BeF2`. It lists neutron diffraction (`ND`) and X-ray diffraction (`XRD`) as `EXPERIMENTAL` methods with `PRIMARY_SOURCE` provenance. The pressure field is `null`.
+
+| Source location | Registered quantity | Calculation |
+| --- | --- | --- |
+| Figure 1 | 126 atoms per unit cell | 18 formula units containing 36 Li, 18 Be and 72 F atoms in total |
+| Figure 5 | ND and XRD lattice parameters `a` and `c` and unit-cell volume | Relative change `(f(T) - f(T0)) / f(T0)` for each quantity, with `T0 = 20 °C` |
+| Abstract | ND thermal expansion along `c` exceeds that along `a` by 54% | Ratio of the two thermal expansions `1 + 54/100 = 1.54` |
+| Figure 8 | Molar volumes from ND and XRD | `density = molar_mass / molar_volume` |
+
+The Figure 8 calculation uses the reported assumptions `7Li/6Li > 99 (1)`, `x(BeF2) = 0.3333` and a mixture molar mass of 33.012 g/mol. The record stores the mole fraction separately from the formula-unit ratio.
+
+The abstract gives the solid density fit `density_kg_m3 = intercept + slope * temperature_c`. Its lower limit has the label `room temperature` and a numeric value of `null`. The upper limit is 459 °C (732.15 K). The coefficient covariance is `null`.
+
+| Coefficient | Source notation | Value | Uncertainty | Unit |
+| --- | --- | ---: | ---: | --- |
+| Intercept | `2182(3)` | 2182 | 3 | kg/m³ |
+| Slope | `-0.115(2)` | -0.115 | 0.002 | kg/(m³ °C) |
+
+The diagnostic reconstructs each coefficient and its uncertainty from the printed notation. All four differences from the registered numeric fields are zero. The coefficients have `PRIMARY_SOURCE` provenance. Both evaluations of the same fit have `DERIVED` provenance.
+
+| Density calculation at 459 °C | Result (kg/m³) |
+| --- | ---: |
+| Slope times temperature | -52.785 |
+| From printed notation | 2129.215 |
+| From the record loader | 2129.215 |
+| Printed notation minus loader | 0.000 |
+
+Figure 9 reports a separate estimate of the volume change on melting. Droplet images on graphite in argon cover 370–471 °C. The diagnostic converts the reported solid-to-liquid volume expansion bound `< 5%` to the dimensionless bound `< 0.05`.
+
+The JSON report `tr-eif.flibe.gardner-2025.solid-diffraction-diagnostic.v1` separates `registered` and `derived` quantities and writes decimal values as fixed-point strings.
+
+### Reproducing the solid diffraction report from the repository root
+
+    PYTHONPATH=src python benchmarks/flibe/experimental_solid_diffraction_diagnostic.py
+    PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_gardner_2025_solid_diffraction.py tests/integration/test_flibe_registered_solid_diffraction_sources.py tests/integration/test_flibe_experimental_solid_diffraction_diagnostic.py
 
 ## 15. Phase 10.4 Transport Reference Data
 
@@ -464,7 +514,7 @@ The record distinguishes numerical agreement, residuals, observable equivalence 
 | Enthalpy and heat capacity | Douglas and Payne, Redkin et al. | Source register, Section 6 |
 | Total scattering | Fayfar et al. (2024), six neutron and three X-ray records | Section 14 |
 | NMR local structure | Fu et al. (2023), 16 liquid spectra and 64 fitted signals | [Shift calculation](#fu-2023-liquid-ht-nmr-shifts) and source register, Section 11 |
-| Solid diffraction | Gardner et al. (2025) | Source register, Section 11 |
+| Solid diffraction | Gardner et al. (2025), solid Li2BeF4 | [Diffraction and density](#gardner-2025-solid-diffraction-and-density) and source register, Section 11 |
 | Thermal conductivity | Cooke | Source register, Section 10 |
 | Electrical conductivity | Robbins and Braunstein | Source register, Section 10 |
 | Deuterium transport | Anderl et al. | Source register, Section 10 |
@@ -594,6 +644,22 @@ The `full-self-test.xml` report includes 499 HT-NMR cases across the three Fu mo
 
 The diagnostic tests recompute all 64 contributions using rational arithmetic. They check the original row order and 15 nonzero cyclic shifts, track the row indices and source fingerprint, and compare the JSON bytes from processes with `PYTHONHASHSEED` values 1 and 73.
 
+### Gardner 2025 solid diffraction integration tests
+
+Revision [`796c2b74fae9a1818d9dd22d37d7c0417dd627ee`](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/commit/796c2b74fae9a1818d9dd22d37d7c0417dd627ee)
+
+| Run | Job | Recorded result |
+| --- | --- | --- |
+| [Python CI #287](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52403651193) | Smoke test | Passed |
+| Python CI #287 | Structured output | 14 passed |
+| Python CI #287 | Deterministic validation bench | 2,673 passed |
+| Python CI #287 | [Full self-test](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52403651193/job/162098154295) | 11,627 passed, 0 skipped, 4 warnings |
+| [Schema Validation #254](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52403651131) | Complete schema validation | 46 passed |
+
+The three Gardner modules in Section 13 account for 163 cases in `full-self-test.xml`. The four `PytestRemovedIn10Warning` entries concern generator arguments to `parametrize` in [the pressure-coupled E(3) tests](../../tests/integration/test_flibe_rank_two_tr_eip_pressure_coupled_e3.py).
+
+The diagnostic tests use rational arithmetic to check the density at 459 °C. Test fixtures vary the printed coefficients at 400 °C and 459 °C to check the sign of the differences. The replay test compares JSON bytes from processes with `PYTHONHASHSEED` values 1 and 73.
+
 ## 64. Clean-Runner Evidence
 
 The CI record associates each workflow, job, test count, warning count and result with the tested commit.
@@ -604,6 +670,8 @@ The repository ZIP is the reference snapshot for local review. Local checks and 
 
 At `b234f48`, the local HT-NMR run returned 499 passed. The test names and parameter IDs matched the HT-NMR entries in the Python CI #280 report. The diagnostic produced identical UTF-8 JSON bytes on Python 3.12.16 and 3.13.5 with LF line endings and a final newline. The output SHA-256 was `d9f8a14a18ad45bdbf7b06d02f07a4d7cd054faa232eab2b82fc8444afe8f4e5`.
 
+At `796c2b7`, all 163 local Gardner cases passed. Their test names and parameter IDs matched the Gardner entries in Python CI #287. Python 3.12.16 and 3.13.5 produced identical UTF-8 JSON bytes with LF line endings and a final newline. The output SHA-256 was `7e34aadbb2ff5c2e72cb068c7fd81714efd81e1184f92e7f82dc1077572474a3`.
+
 ## 66. Source and Comparison Inventory
 
 | Item | Recorded data at `650f3c6` |
@@ -613,6 +681,8 @@ At `b234f48`, the local HT-NMR run returned 499 passed. The test names and param
 | 10.10 | Section 31 lists the contract fields. Sections 14, 32 and 50 report the coordinates used by the structural and density procedures. |
 
 At `b234f48`, Phase 10.3 also includes the Fu liquid HT-NMR dataset, record loader and chemical shift diagnostic in Sections 13–14. Section 63 identifies the test runs.
+
+At `796c2b7`, Phase 10.3 includes the Gardner solid diffraction dataset, record loader and diagnostic in Sections 13–14. Section 63 identifies the test runs.
 
 ## 67. Revision Rule
 
@@ -681,3 +751,5 @@ The release review covers scientific claims, citations, schemas, reproducibility
 The matrix records source provenance, executable tests and scientific comparisons separately. For Fayfar Table I, the diagnostic reads 21 records across seven states and returns six first-peak differences and one coordination-number difference.
 
 For Fu Tables S1–S6, the diagnostic computes 16 weighted shifts from 64 fitted signals. The rounded values match all eight averages in Table S3 and all eight in Table S6.
+
+For Gardner solid Li2BeF4, the diagnostic derives 18 formula units per cell and a thermal expansion ratio of 1.54. At 459 °C, both representations of the reported density fit give 2129.215 kg/m³.
