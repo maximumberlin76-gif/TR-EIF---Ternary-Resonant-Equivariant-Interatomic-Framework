@@ -1,0 +1,70 @@
+{
+  "dataset_id": "tr-eif.flibe.ohno-1984.self-diffusion.v1",
+  "source": {
+    "source_id": "10.1149/198402.0031PV",
+    "authors": "Hideo Ohno",
+    "title": "Characteristic Diffusion Phenomena of Fluorine in Molten LiF-BeF2 and NaF-BeF2 Systems",
+    "citation": "Proceedings of The Electrochemical Society, PV 1984-2 (1984), 31-43",
+    "doi": "10.1149/198402.0031PV",
+    "publication_url": "https://doi.org/10.1149/198402.0031PV",
+    "source_location": "Equation (3) and Table 1, p. 34",
+    "selection": "LiF-BeF2 mixtures, data rows 1-4 in publication order."
+  },
+  "domain": {
+    "system": "LiF-BeF2",
+    "physical_state_id": "liquid",
+    "pressure_pa": null,
+    "composition_basis": "Formula-unit ratios from the reported compounds",
+    "formula_unit_ratios": {
+      "Li2BeF4": {"LiF": 2, "BeF2": 1},
+      "LiBeF3": {"LiF": 1, "BeF2": 1}
+    }
+  },
+  "method": {
+    "evidence_kind": "EXPERIMENTAL",
+    "observable_id": "self_diffusion_coefficient",
+    "measurement": "Capillary reservoir tracer diffusion",
+    "source_location": "Experimental procedure, pp. 32-33, and Figures 2-3, p. 35",
+    "tracers": {
+      "Li": {"isotope": "6Li", "detection": "Ion micro mass analysis"},
+      "F": {"isotope": "18F", "detection": "Gamma ray spectrometry"}
+    }
+  },
+  "relation": {
+    "record_kind": "REPORTED_ARRHENIUS_FIT",
+    "fit_method": "Least squares",
+    "coefficient_provenance": "PRIMARY_SOURCE",
+    "evaluation_provenance": "DERIVED",
+    "equation": "D = D0 * exp(-E / (R * T))",
+    "D_unit": "m^2/s",
+    "D0_unit": "m^2/s",
+    "E_unit": "kJ/mol",
+    "R_unit": "kJ/(mol*K)",
+    "T_unit": "K",
+    "temperature_conversion": "T = temperature_c + 273.15",
+    "temperature_domain": "Observed range for each compound and species in Table 1",
+    "extrapolation": false,
+    "E_uncertainty": "Reported plus-minus value in kJ/mol",
+    "uncertainty_type": null,
+    "D0_uncertainty": null,
+    "coefficient_covariance": null
+  },
+  "fits": {
+    "columns": [
+      "table_row",
+      "formula",
+      "species",
+      "D0_m2_s",
+      "E_kJ_mol",
+      "E_uncertainty_kJ_mol",
+      "temperature_min_c",
+      "temperature_max_c"
+    ],
+    "rows": [
+      [1, "Li2BeF4", "Li", 9.27e-7, 32.5, 8.4, 470, 640],
+      [2, "Li2BeF4", "F", 6.61e-1, 128.1, 14.2, 510, 650],
+      [3, "LiBeF3", "Li", 1.12e-6, 38.7, 12.5, 440, 560],
+      [4, "LiBeF3", "F", 3.16e0, 144.0, 16.3, 450, 670]
+    ]
+  }
+}
