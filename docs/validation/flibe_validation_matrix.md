@@ -6,6 +6,8 @@ This matrix connects Phase 10 of the TR-EIF master plan to the FLiBe sources, im
 
 The status columns reproduce the entries in the [matrix at revision 650f3c6](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/blob/650f3c677753932ff3bf8e512e4f0316fc4ced01/docs/validation/flibe_validation_matrix.md). Section 14 reports the Fayfar scattering and AIMD comparisons, the Fu high-temperature NMR (HT-NMR) calculations and the Gardner solid Li2BeF4 diffraction and density results.
 
+Section 14 also reports the Smith Be-F network fractions for seven liquid LiF-BeF2 compositions.
+
 | Resource | Repository path |
 | --- | --- |
 | Source register | `docs/references/flibe_sources.md` |
@@ -177,6 +179,18 @@ Gardner et al., [J. Appl. Cryst. 58, 435–446 (2025)](https://doi.org/10.1107/S
 
 `load_flibe_solid_diffraction_source_record` reads one record with dataset ID `tr-eif.flibe.gardner-2025.solid-diffraction.v1`. The source file SHA-256 is `1d7a921728b4004eddfaedd58d55cea6c5844e512aab419cc22b9e09a085de3f`.
 
+### Smith 2020 Be-F network records
+
+A. L. Smith, E. Capelli, R. J. M. Konings and A. E. Gheribi, [Journal of Molecular Liquids 299 (2020) 112165](https://doi.org/10.1016/j.molliq.2019.112165), report molecular dynamics simulations of liquid LiF-BeF2 using a polarizable ion model (PIM). The dataset transcribes selected cells from Table 2 and distances from Section 4.1.3 of the [article](https://pure.tudelft.nl/ws/files/69747573/1_s2.0_S0167732219340024_main.pdf). It records digitized fractions from Figure 7(c,d). The publication license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Artifact | Integration test | Cases at `abac53d` |
+| --- | --- | ---: |
+| [Simulation cells and polymer fractions](../../data/reference/flibe_smith_2020_be_f_network.json) | [Source values, coordinates and units](../../tests/integration/test_flibe_smith_2020_be_f_network.py) | 26 |
+| [Be-F network record loader](../../src/tr_eif/flibe/registered_be_f_network_sources.py) | [Row identity, integrity and replay](../../tests/integration/test_flibe_registered_be_f_network_sources.py) | 244 |
+| [Be-F network diagnostic](../../benchmarks/flibe/pim_be_f_network_diagnostic.py) | [Ion counts, charge, marker positions and fractions](../../tests/integration/test_flibe_pim_be_f_network_diagnostic.py) | 36 |
+
+`load_flibe_be_f_network_source_record` joins the cells and markers by the one-based data row in Table 2. The dataset ID is `tr-eif.flibe.smith-2020.be-f-network.v1`. The source file SHA-256 is `3b2dcad1a442edf2f0b687d4918e324def55c0d3cc472edb5bd9ededd11ada1e`.
+
 ## 14. Structural Numerical Dataset
 
 ### Fayfar 2024 liquid structure
@@ -308,6 +322,62 @@ The JSON report `tr-eif.flibe.gardner-2025.solid-diffraction-diagnostic.v1` sepa
 
     PYTHONPATH=src python benchmarks/flibe/experimental_solid_diffraction_diagnostic.py
     PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_gardner_2025_solid_diffraction.py tests/integration/test_flibe_registered_solid_diffraction_sources.py tests/integration/test_flibe_experimental_solid_diffraction_diagnostic.py
+
+### Smith 2020 liquid Be-F network
+
+The seven simulation cells cover liquid LiF-BeF2 at 1135 K. The model includes fluoride polarization. The time step was 0.5 fs. The method record identifies the [Table 1 pair coefficients](../../data/reference/flibe_smith_2020_pim_pair_coefficients.json). The authors equilibrated the cells for 1000 ps in NPT at a target pressure of 0 Pa, then for 200 ps in NVT. The record stores `null` for the state pressure and the production duration per cell.
+
+Table 2 (p. 3) supplies the composition labels and ion counts with `PRIMARY_SOURCE` provenance. The diagnostic uses the printed labels for the horizontal coordinates in Figure 7. It computes the exact BeF2 mole fraction of each cell as `N_Be / (N_Li + N_Be)`.
+
+| Table 2 row | Printed `x_BeF2` | F | Be | Li | Total ions | Exact `x_BeF2` |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 0.25 | 305 | 61 | 183 | 549 | 1/4 |
+| 7 | 0.301 | 311 | 72 | 167 | 550 | 72/239 |
+| 9 | 0.35 | 316 | 82 | 152 | 550 | 41/117 |
+| 10 | 0.397 | 320 | 91 | 138 | 549 | 91/229 |
+| 11 | 0.451 | 325 | 101 | 123 | 549 | 101/224 |
+| 12 | 0.5 | 330 | 110 | 110 | 550 | 1/2 |
+| 14 | 0.553 | 334 | 119 | 96 | 549 | 119/215 |
+
+For all seven cells, `N_F + N_Be + N_Li` equals the reported ion total. The net formal charge in elementary charge units, `N_Li + 2 * N_Be - N_F`, is zero in each cell.
+
+For row 12, Section 4.1.3 and Figure 6 give a Be-Be radial distribution function (RDF) peak at 3.03 Å and a Be-F distance of 1.57 Å. Both distances have `PRIMARY_SOURCE` provenance. The first shell contains F ions at distances strictly below the first local minimum of the Be-F RDF. The numeric position of that minimum and the reported distance uncertainties are `null`.
+
+Two Be centers are linked when their first shells share an F ion. A polymer cluster contains more than four Be atoms. For each species, the fraction equals the number of its atoms in polymer clusters divided by its total atom count in the cell.
+
+### Smith 2020 Figure 7 marker reconstruction
+
+On page 9, Figure 7(c) shows the F fractions and Figure 7(d) shows the Be fractions. The dataset records the centers of the open purple squares to the nearest pixel on a 1191 × 1588 pixel image. Coordinates start at the center of the upper left pixel and increase to the right and downward. The dimensionless fractions have `DERIVED` provenance and `reported_uncertainty` is `null`.
+
+| Table 2 row | F (x, y) in px | F fraction | Be (x, y) in px | Be fraction |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | (306, 792) | 0.03 | (782, 788) | 0.05 |
+| 7 | (322, 773) | 0.11 | (798, 762) | 0.15 |
+| 9 | (338, 736) | 0.25 | (814, 720) | 0.32 |
+| 10 | (353, 685) | 0.46 | (829, 667) | 0.53 |
+| 11 | (370, 631) | 0.67 | (846, 611) | 0.75 |
+| 12 | (386, 585) | 0.86 | (862, 576) | 0.89 |
+| 14 | (403, 562) | 0.95 | (879, 557) | 0.97 |
+
+The horizontal calibration uses `x_px = left + x_BeF2 * (right - left)`. The endpoints in pixels are (226.4, 544.8) for F and (702.5, 1021.0) for Be. The diagnostic checks each marker against all 23 Table 2 labels at 1135 K with an inclusive tolerance of 1 px.
+
+Both panels use `fraction = (799.6 - y_px) / (799.6 - 549.3)`. The diagnostic subtracts the registered fraction from the unrounded result. It also rounds the result to two decimal places using `ROUND_HALF_UP` and compares it with the registered fraction at the same row. The calculation uses only the seven selected compositions, without interpolation.
+
+For the F marker in row 9, `y_px = 736` gives `636 / 2503`. Subtracting the registered fraction `0.25` gives `41 / 10012` before rounding. The reconstructed fraction rounds to `0.25`.
+
+| Diagnostic quantity | Result |
+| --- | ---: |
+| Markers matching only their registered row | 14/14 |
+| Largest absolute horizontal residual | 0.5248 px (F, row 14) |
+| Largest absolute fraction residual before rounding | 0.0040950858969236915701158610 (F, row 9) |
+| Rounded fractions equal to the registered values | 14/14 |
+
+The JSON report `tr-eif.flibe.smith-2020.be-f-network-diagnostic.v1` stores the per-cell and per-marker results in `derived.cells`. It writes decimal values as fixed-point strings.
+
+### Reproducing the Be-F network report from the repository root
+
+    PYTHONPATH=src python benchmarks/flibe/pim_be_f_network_diagnostic.py
+    PYTHONPATH=src python -m pytest -q tests/integration/test_flibe_smith_2020_be_f_network.py tests/integration/test_flibe_registered_be_f_network_sources.py tests/integration/test_flibe_pim_be_f_network_diagnostic.py
 
 ## 15. Phase 10.4 Transport Reference Data
 
@@ -549,6 +619,8 @@ The Fayfar NNMD states each contain 208 Li, 104 Be and 416 F atoms. The report s
 
 `FLIBE-COMPUTATIONAL-SALANNE-2006-NETWORK` identifies the computational reference for Be-F network formation. Experimental, first-principles, NNMD and TR-EIP records retain their method identities.
 
+The [Smith network dataset](#smith-2020-be-f-network-records) uses DOI `10.1016/j.molliq.2019.112165` as its source ID. Its method is `PIM_MD` and its `evidence_kind` is `null`. The [Figure 7 diagnostic](#smith-2020-figure-7-marker-reconstruction) reconstructs the fractions from the registered marker coordinates. Smith et al. cite [Salanne et al.](https://doi.org/10.1021/jp061002u) in Section 4.1.3, reference 26. The dataset records that citation in `related_source`.
+
 ## 52. Provenance Admission Matrix
 
 | Label | Role in the matrix |
@@ -660,6 +732,22 @@ The three Gardner modules in Section 13 account for 163 cases in `full-self-test
 
 The diagnostic tests use rational arithmetic to check the density at 459 °C. Test fixtures vary the printed coefficients at 400 °C and 459 °C to check the sign of the differences. The replay test compares JSON bytes from processes with `PYTHONHASHSEED` values 1 and 73.
 
+### Smith 2020 Be-F network integration tests
+
+Revision [`abac53d0958d9d6fe6a54a9f0104c25220e5d082`](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/commit/abac53d0958d9d6fe6a54a9f0104c25220e5d082)
+
+| Run | Job | Recorded result |
+| --- | --- | --- |
+| [Python CI #295](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52863874050) | Smoke test | Passed |
+| Python CI #295 | Structured output | 14 passed |
+| Python CI #295 | Deterministic validation bench | 2,673 passed |
+| Python CI #295 | [Full self-test](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52863874050/job/163652006774) | 11,933 passed, 0 skipped, 4 warnings |
+| [Schema Validation #262](https://github.com/maximumberlin76-gif/TR-EIF---Ternary-Resonant-Equivariant-Interatomic-Framework/actions/runs/52863874102) | Complete schema validation | 46 passed |
+
+The three Smith network modules in Section 13 account for 306 cases in `full-self-test.xml`. The four `PytestRemovedIn10Warning` entries concern generator arguments to `parametrize` in [the pressure-coupled E(3) tests](../../tests/integration/test_flibe_rank_two_tr_eip_pressure_coupled_e3.py).
+
+The diagnostic tests use rational arithmetic to check the cell compositions and marker fractions. They exercise neighboring composition labels, the one-pixel tolerance, half-up rounding, changes in ion counts and reordered rows. The replay test compares JSON bytes from processes with `PYTHONHASHSEED` values 1 and 73.
+
 ## 64. Clean-Runner Evidence
 
 The CI record associates each workflow, job, test count, warning count and result with the tested commit.
@@ -672,6 +760,8 @@ At `b234f48`, the local HT-NMR run returned 499 passed. The test names and param
 
 At `796c2b7`, all 163 local Gardner cases passed. Their test names and parameter IDs matched the Gardner entries in Python CI #287. Python 3.12.16 and 3.13.5 produced identical UTF-8 JSON bytes with LF line endings and a final newline. The output SHA-256 was `7e34aadbb2ff5c2e72cb068c7fd81714efd81e1184f92e7f82dc1077572474a3`.
 
+At `abac53d`, all 306 local Smith network cases passed on Python 3.12.16 and 3.13.5. Their test names and parameter IDs matched the Smith network entries in Python CI #295. Both interpreters produced identical UTF-8 JSON bytes with LF line endings and a final newline. The output SHA-256 was `bf8ef47be6ef9be978def13de4fff62040dd10dacaedf0a837332176dc8c2991`.
+
 ## 66. Source and Comparison Inventory
 
 | Item | Recorded data at `650f3c6` |
@@ -683,6 +773,8 @@ At `796c2b7`, all 163 local Gardner cases passed. Their test names and parameter
 At `b234f48`, Phase 10.3 also includes the Fu liquid HT-NMR dataset, record loader and chemical shift diagnostic in Sections 13–14. Section 63 identifies the test runs.
 
 At `796c2b7`, Phase 10.3 includes the Gardner solid diffraction dataset, record loader and diagnostic in Sections 13–14. Section 63 identifies the test runs.
+
+At `abac53d`, Phase 10.3 includes the Smith Be-F network dataset, record loader and diagnostic in Sections 13–14. Section 51 identifies the computational method and related source. Section 63 identifies the test runs.
 
 ## 67. Revision Rule
 
@@ -753,3 +845,5 @@ The matrix records source provenance, executable tests and scientific comparison
 For Fu Tables S1–S6, the diagnostic computes 16 weighted shifts from 64 fitted signals. The rounded values match all eight averages in Table S3 and all eight in Table S6.
 
 For Gardner solid Li2BeF4, the diagnostic derives 18 formula units per cell and a thermal expansion ratio of 1.54. At 459 °C, both representations of the reported density fit give 2129.215 kg/m³.
+
+For the seven Smith simulation cells at 1135 K, the ion counts sum to the reported totals and the net formal charge is zero in each cell. All 14 markers match their Table 2 rows uniquely. The reconstructed F and Be fractions match all 14 registered values after rounding to two decimal places.
